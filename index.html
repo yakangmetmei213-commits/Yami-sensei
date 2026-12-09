@@ -1,0 +1,305 @@
+Copy everything inside this code box and paste it into your GitHub editor.
+
+```html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YAMI AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #070b16;
+  color: #eaf7ff;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+header {
+  width: 100%;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #17354b;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 5px;
+  color: #45dfff;
+}
+
+.status {
+  font-size: 12px;
+  color: #56e6ae;
+}
+
+main {
+  width: 100%;
+  max-width: 650px;
+  padding: 20px;
+  flex: 1;
+}
+
+.orb-area {
+  display: flex;
+  justify-content: center;
+  padding: 30px;
+}
+
+.orb {
+  width: 145px;
+  height: 145px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d8ffff, #36cfff 25%, #1256a8 60%, #07142b);
+  box-shadow: 0 0 35px #14baff, 0 0 85px #0757aa;
+  animation: pulse 3s infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    transform: scale(.95);
+    box-shadow: 0 0 25px #14baff;
+  }
+  to {
+    transform: scale(1.06);
+    box-shadow: 0 0 65px #14baff;
+  }
+}
+
+h2 {
+  text-align: center;
+  font-size: 22px;
+}
+
+.sub {
+  text-align: center;
+  color: #8ca9bc;
+  font-size: 13px;
+}
+
+.chat {
+  height: 300px;
+  overflow-y: auto;
+  background: #0d1727;
+  border: 1px solid #1d4057;
+  border-radius: 15px;
+  padding: 15px;
+  margin-top: 25px;
+}
+
+.msg {
+  padding: 11px 13px;
+  margin: 10px 0;
+  border-radius: 12px;
+  max-width: 85%;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.bot {
+  background: #142d43;
+  color: #d9f6ff;
+}
+
+.user {
+  background: #075b82;
+  margin-left: auto;
+}
+
+.controls {
+  display: flex;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: #101c2d;
+  color: white;
+  border: 1px solid #28516c;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 15px;
+  outline: none;
+}
+
+button {
+  background: #087da8;
+  color: white;
+  border: 0;
+  padding: 13px 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.mic {
+  background: #173e70;
+}
+
+footer {
+  padding: 20px;
+  color: #627f94;
+  font-size: 11px;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">YAMI</div>
+  <div class="status">● ONLINE INTERFACE</div>
+</header>
+
+<main>
+
+  <div class="orb-area">
+    <div class="orb"></div>
+  </div>
+
+  <h2>How can I help you?</h2>
+  <p class="sub" id="status">Your personal AI assistant</p>
+
+  <div class="chat" id="chat">
+    <div class="msg bot">
+      Hello! I am YAMI. Your assistant interface is ready. What would you like to do?
+    </div>
+  </div>
+
+  <div class="controls">
+    <input id="input" placeholder="Talk to YAMI..." autocomplete="off">
+    <button onclick="send()">Send</button>
+    <button class="mic" onclick="listen()">🎙</button>
+  </div>
+
+</main>
+
+<footer>
+  YAMI AI · Version 1.0 · Personal Assistant
+</footer>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+const statusText = document.getElementById("status");
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "msg " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function speak(text) {
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-IN";
+    speech.rate = 0.9;
+
+    speechSynthesis.speak(speech);
+  }
+}
+
+function reply(text) {
+  let answer = "I'm here! My AI brain is not connected yet. We will add it in a later step.";
+
+  const t = text.toLowerCase();
+
+  if (t.includes("hello") || t.includes("hi")) {
+    answer = "Hello! YAMI is ready. How can I help you?";
+  }
+  else if (t.includes("your name")) {
+    answer = "My name is YAMI, your personal assistant.";
+  }
+  else if (t.includes("time")) {
+    answer = "The time is " + new Date().toLocaleTimeString();
+  }
+  else if (t.includes("date")) {
+    answer = "Today is " + new Date().toLocaleDateString();
+  }
+  else if (t.includes("who are you")) {
+    answer = "I am YAMI, your personal assistant.";
+  }
+
+  addMessage(answer, "bot");
+  speak(answer);
+}
+
+function send() {
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addMessage(text, "user");
+  input.value = "";
+  reply(text);
+}
+
+input.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") send();
+});
+
+function listen() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    statusText.textContent =
+      "Voice recognition is not supported in this browser.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+
+  statusText.textContent = "Listening...";
+
+  recognition.onresult = function(e) {
+    input.value = e.results[0][0].transcript;
+    statusText.textContent = "Voice received";
+    send();
+  };
+
+  recognition.onerror = function() {
+    statusText.textContent = "Voice error. Try again.";
+  };
+
+  recognition.onend = function() {
+    if (statusText.textContent === "Listening...") {
+      statusText.textContent = "Your personal AI assistant";
+    }
+  };
+
+  recognition.start();
+}
+</script>
+
+</body>
+</html>
+```
+
+After pasting: Tap Commit changes... and confirm.
+
+Take your time. We will build the advanced features gradually.
